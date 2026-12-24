@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import advisingImg from '../../assets/student-consultancy-session.jpg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/about/"
+  title={c.seo.aboutTitle}
+  description={c.seo.aboutDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.about, routePath: '/about/' },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`about-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.breadcrumbs.about}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{c.about.eyebrow}</span></p>
+      <h1 class="display-lg">{c.about.title}</h1>
+      <p class="lead">{c.about.lead}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container split-grid split-grid--wide-text">
+      <div class="editorial-copy">
+        <h2 class="display-md">{c.about.storyHeading}</h2>
+        {c.about.storyParagraphs.map((p) => (
+          <p class="lead" style="font-size: 1.06rem;">{p}</p>
+        ))}
+      </div>
+
+      <div class="editorial-media editorial-media--4-3">
+        <Image
+          src={advisingImg}
+          alt={c.about.imageAlt}
+          widths={[480, 760, 1080]}
+          sizes="(max-width: 859px) 100vw, 44vw"
+          format="webp"
+          quality={82}
+          loading="lazy"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-white">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">{c.about.logoMeaningEyebrow}</p>
+        <h2 class="display-md">{c.about.logoMeaningHeading}</h2>
+      </div>
+
+      <div class="values-grid">
+        {c.about.logoMeaningPoints.map((item) => (
+          <div class="value-item">
+            <QafDots />
+            <h3 class="title-sm">{item.title}</h3>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Brand voice section — inspired directly by Brand Guidelines p.15 -->
+  <section class="section surface-petrol">
+    <BrandPattern variant="motif-dark" />
+    <div class="container has-motif-content">
+      <div class="section-header">
+        <p class="eyebrow">{c.about.voiceEyebrow}</p>
+        <h2 class="display-md">{c.about.voiceHeading}</h2>
+        <p class="lead">{c.about.voiceLead}</p>
+      </div>
+
+      <div class="voice-grid">
+        <div class="voice-col">
+          <h3>{c.about.weSayTitle}</h3>
+          <ul class="qaf-list">
+            {c.about.weSayItems.map((line) => (
+              <li style="color: #FFFFFF; font-size: 1.04rem;">
+                <QafDots />
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="voice-col voice-col--avoid">
+          <h3>{c.about.weAvoidTitle}</h3>
+          <ul class="qaf-list">
+            {c.about.weAvoidItems.map((line) => (
+              <li style="color: #DFD4C8; font-size: 1.04rem;">
+                <span aria-hidden="true" style="color: #FF7038; font-weight: 700; flex-shrink: 0;">—</span>
+                <span>{line}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sm surface-cream">
+    <div class="container container--narrow" style="text-align: center;">
+      <h2 class="display-md" style="margin-bottom: 0.85rem;">{c.about.ctaHeading}</h2>
+      <p class="lead" style="margin-inline: auto; max-width: 54ch; margin-bottom: 1.75rem;">
+        {c.about.ctaBody}
+      </p>
+      <a class="btn btn-primary" href={localizePath(lang, '/contact/')}>
+        <span>{c.about.ctaLabel}</span>
+        <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

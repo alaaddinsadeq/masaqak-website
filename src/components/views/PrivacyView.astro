@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/privacy/"
+  title={c.seo.privacyTitle}
+  description={c.seo.privacyDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.privacy, routePath: '/privacy/' },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`privacy-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.breadcrumbs.privacy}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{c.privacy.eyebrow}</span></p>
+      <h1 class="display-lg">{c.privacy.title}</h1>
+      <p class="lead">{c.privacy.lead}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container container--narrow">
+      <div class="prose-article">
+        {c.privacy.sections.map((section) => (
+          <div class="prose-section">
+            <h2 class="display-md">{section.heading}</h2>
+            {section.paragraphs.map((p) => (
+              <p>{p}</p>
+            ))}
+          </div>
+        ))}
+
+        <div style="padding-top: 1rem;">
+          <a class="editorial-link" href={localizePath(lang, '/contact/')}>
+            <span>{c.privacy.backToContact}</span>
+            <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

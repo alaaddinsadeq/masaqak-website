@@ -1,0 +1,183 @@
+---
+import { CONTENT } from '../data/content';
+import { alternateLang, localizePath, type Lang } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  routePath: string;
+}
+
+const { lang, routePath } = Astro.props;
+const c = CONTENT[lang];
+const otherLang = alternateLang(lang);
+const otherUrl = localizePath(otherLang, routePath);
+
+const navItems = [
+  { href: localizePath(lang, '/'), label: c.nav.home, match: '/' },
+  { href: localizePath(lang, '/about/'), label: c.nav.about, match: '/about/' },
+  { href: localizePath(lang, '/services/'), label: c.nav.services, match: '/services/' },
+  { href: localizePath(lang, '/faq/'), label: c.nav.faq, match: '/faq/' },
+  { href: localizePath(lang, '/contact/'), label: c.nav.contact, match: '/contact/' },
+];
+
+function isCurrent(match: string): boolean {
+  if (match === '/') return routePath === '/';
+  return routePath === match || routePath.startsWith(match);
+}
+---
+<header class="site-header" id="site-top">
+  <div class="container header-inner">
+    <a class="brand-link" href={localizePath(lang, '/')} aria-label={`${c.brandName} — ${c.brandSubtitle}`}>
+      <picture>
+        <source media="(min-width: 1024px)" srcset="/brand/masaqak-horizontal-color.svg" />
+        <img
+          class="brand-logo"
+          src="/brand/masaqak-compact-color.svg"
+          width="122"
+          height="54"
+          alt={lang === 'ar' ? 'شعار مساقك للخدمات والاستشارات الطلابية' : 'MASAQAK Student Services & Consulting logo'}
+          loading="eager"
+          decoding="async"
+        />
+      </picture>
+    </a>
+
+    <nav class="desktop-nav" aria-label={lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}>
+      {navItems.map((item) => (
+        <a
+          class="nav-link"
+          href={item.href}
+          aria-current={isCurrent(item.match) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <a
+        class="lang-switch"
+        href={otherUrl}
+        hreflang={otherLang}
+        lang={otherLang}
+        aria-label={c.languageSwitchAria}
+      >
+        {c.languageSwitchLabel}
+      </a>
+
+      <a class="btn btn-primary btn-sm header-cta" href={localizePath(lang, '/contact/')}>
+        {c.nav.cta}
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        id="mobile-menu-open"
+        aria-expanded="false"
+        aria-controls="mobile-drawer"
+        aria-label={c.openMenuLabel}
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div
+  class="mobile-drawer"
+  id="mobile-drawer"
+  role="dialog"
+  aria-modal="true"
+  aria-label={lang === 'ar' ? 'قائمة التنقل' : 'Navigation menu'}
+  hidden
+>
+  <div class="mobile-drawer-head">
+    <a href={localizePath(lang, '/')} aria-label={c.brandName}>
+      <img
+        src="/brand/masaqak-compact-on-dark.svg"
+        width="126"
+        height="56"
+        alt={c.brandName}
+      />
+    </a>
+    <button
+      type="button"
+      class="mobile-drawer-close"
+      id="mobile-menu-close"
+      aria-label={c.closeMenuLabel}
+    >
+      <Icon name="close" size={24} />
+    </button>
+  </div>
+
+  <nav class="mobile-drawer-nav" aria-label={lang === 'ar' ? 'التنقل على الجوال' : 'Mobile navigation'}>
+    {navItems.map((item) => (
+      <a
+        class="mobile-drawer-link"
+        href={item.href}
+        aria-current={isCurrent(item.match) ? 'page' : undefined}
+      >
+        <span>{item.label}</span>
+        <span class="directional-arrow">
+          <Icon name="arrow-right" size={20} />
+        </span>
+      </a>
+    ))}
+  </nav>
+
+  <div class="mobile-drawer-foot">
+    <a class="btn btn-orange" href={localizePath(lang, '/contact/')}>
+      {c.nav.cta}
+    </a>
+    <a
+      class="btn btn-outline-light"
+      href={otherUrl}
+      hreflang={otherLang}
+      lang={otherLang}
+    >
+      <Icon name="globe" size={18} />
+      <span>{c.languageSwitchLabel}</span>
+    </a>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const openBtn = document.getElementById('mobile-menu-open');
+    const closeBtn = document.getElementById('mobile-menu-close');
+    const drawer = document.getElementById('mobile-drawer');
+    if (!openBtn || !closeBtn || !drawer) return;
+
+    function openDrawer() {
+      drawer.hidden = false;
+      requestAnimationFrame(() => drawer.classList.add('is-open'));
+      openBtn.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+      closeBtn.focus();
+    }
+
+    function closeDrawer(restoreFocus = true) {
+      drawer.classList.remove('is-open');
+      openBtn.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+      setTimeout(() => {
+        if (!drawer.classList.contains('is-open')) drawer.hidden = true;
+      }, 220);
+      if (restoreFocus) openBtn.focus();
+    }
+
+    openBtn.addEventListener('click', openDrawer);
+    closeBtn.addEventListener('click', () => closeDrawer(true));
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => closeDrawer(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+        closeDrawer(true);
+      }
+    });
+  })();
+</script>

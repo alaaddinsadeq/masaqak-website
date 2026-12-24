@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandPattern from '../components/BrandPattern.astro';
+import QafDots from '../components/QafDots.astro';
+import Icon from '../components/Icon.astro';
+---
+<BaseLayout
+  lang="ar"
+  routePath="/"
+  title="الصفحة غير موجودة | Page Not Found — مساقك"
+  description="الصفحة التي تبحث عنها غير متوفرة. يمكنك العودة إلى الصفحة الرئيسية لمساقك بالعربية أو الإنجليزية."
+  noindex={true}
+>
+  <section class="page-hero" style="min-height: 62vh; display: flex; align-items: center;">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix="404" />
+    <div class="container page-hero-content" style="max-width: 68ch;">
+      <p class="eyebrow"><QafDots /><span>404</span></p>
+      <h1 class="display-xl" style="margin-bottom: 1rem;">لم نجد هذه الصفحة</h1>
+      <p class="lead" style="margin-bottom: 1.25rem;">
+        يبدو أن الرابط الذي فتحته غير موجود أو تم تغييره. يمكنك العودة إلى الصفحة الرئيسية أو استكشاف خدمات مساقك.
+      </p>
+      <p
+        lang="en"
+        dir="ltr"
+        style="color: #DFD4C8; font-family: var(--font-en); font-size: 0.98rem; margin-bottom: 2rem; text-align: start;"
+      >
+        We could not find the page you were looking for. Return to the MASAQAK homepage in Arabic or English.
+      </p>
+      <div class="btn-group">
+        <a class="btn btn-orange" href="/ar/">
+          <span>الرئيسية (العربية)</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+        <a class="btn btn-outline-light" href="/en/" lang="en" dir="ltr">
+          <span>English Homepage</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

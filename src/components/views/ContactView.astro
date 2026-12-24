@@ -1,0 +1,139 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import InquiryForm from '../InquiryForm.astro';
+import { CONTENT } from '../../data/content';
+import {
+  SITE_CONFIG,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  hasDirectContact,
+  localizePath,
+  type Lang,
+} from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+const whatsappUrl = buildWhatsAppUrl(c.contact.messageGreeting);
+const mailtoUrl = buildMailtoUrl(c.contact.emailSubjectPrefix, '');
+---
+<BaseLayout
+  lang={lang}
+  routePath="/contact/"
+  title={c.seo.contactTitle}
+  description={c.seo.contactDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.contact, routePath: '/contact/' },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`contact-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.breadcrumbs.contact}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{c.contact.eyebrow}</span></p>
+      <h1 class="display-lg">{c.contact.title}</h1>
+      <p class="lead">{c.contact.lead}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container contact-grid">
+      <div>
+        <div class="channel-block" style="border-top: none; padding-top: 0;">
+          <h2 class="display-md" style="margin-bottom: 0.75rem;">{c.contact.startInfoHeading}</h2>
+          <p style="color: var(--ink-secondary); margin-bottom: 1.15rem;">
+            {c.contact.startInfoIntro}
+          </p>
+          <ul class="qaf-list">
+            {c.contact.startInfoItems.map((item) => (
+              <li style="font-weight: 600;">
+                <QafDots />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="channel-block">
+          <h2 class="title-sm" style="margin-bottom: 0.6rem;">{c.contact.channelsHeading}</h2>
+          {hasDirectContact() ? (
+            <>
+              <div class="channel-list">
+                {whatsappUrl && (
+                  <a
+                    class="channel-item"
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <span class="channel-item-meta">
+                      <Icon name="message" size={20} />
+                      <span>{c.contact.whatsappLabel}</span>
+                    </span>
+                    <span class="channel-item-value">+{SITE_CONFIG.whatsappNumber}</span>
+                  </a>
+                )}
+
+                {mailtoUrl && (
+                  <a class="channel-item" href={mailtoUrl}>
+                    <span class="channel-item-meta">
+                      <Icon name="mail" size={20} />
+                      <span>{c.contact.emailLabel}</span>
+                    </span>
+                    <span class="channel-item-value">{SITE_CONFIG.contactEmail}</span>
+                  </a>
+                )}
+
+                {SITE_CONFIG.hasPhone && (
+                  <a
+                    class="channel-item"
+                    href={`tel:${SITE_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`}
+                  >
+                    <span class="channel-item-meta">
+                      <Icon name="phone" size={20} />
+                      <span>{c.contact.phoneLabel}</span>
+                    </span>
+                    <span class="channel-item-value">{SITE_CONFIG.phoneDisplay}</span>
+                  </a>
+                )}
+              </div>
+              <p style="margin-top: 0.9rem; font-size: 0.88rem; color: var(--ink-muted);">
+                {c.contact.externalNotice}
+              </p>
+            </>
+          ) : (
+            <div class="transparency-note" style="margin-top: 0.75rem;">
+              {c.contact.channelsPendingNote}
+            </div>
+          )}
+        </div>
+
+        {SITE_CONFIG.socials.length > 0 && (
+          <div class="channel-block">
+            <h2 class="title-sm">{c.contact.socialsLabel}</h2>
+            <div class="social-links-row">
+              {SITE_CONFIG.socials.map((s) => (
+                <a class="social-chip" href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.label[lang]}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <InquiryForm lang={lang} />
+    </div>
+  </section>
+</BaseLayout>

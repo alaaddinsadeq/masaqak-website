@@ -1,0 +1,166 @@
+---
+import { Image } from 'astro:assets';
+import documentsImg from '../../assets/university-admission-documents.jpg';
+import advisingImg from '../../assets/student-consultancy-session.jpg';
+import studentLifeImg from '../../assets/student-life-kuala-lumpur.jpg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT, type ServiceSlug } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+  slug: ServiceSlug;
+}
+
+const { lang, slug } = Astro.props;
+const c = CONTENT[lang];
+const svc = c.services[slug];
+const otherSlugs: ServiceSlug[] = (['admissions', 'consultancy', 'student-services'] as ServiceSlug[]).filter(
+  (s) => s !== slug
+);
+const imageMap = {
+  documents: documentsImg,
+  advising: advisingImg,
+  studentLife: studentLifeImg,
+};
+---
+<BaseLayout
+  lang={lang}
+  routePath={svc.route}
+  title={svc.seoTitle}
+  description={svc.seoDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.services, routePath: '/services/' },
+    { name: svc.title, routePath: svc.route },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`svc-${slug}-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <a href={localizePath(lang, '/services/')}>{c.breadcrumbs.services}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{svc.title}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{svc.number} — {c.breadcrumbs.services}</span></p>
+      <h1 class="display-lg">{svc.title}</h1>
+      <p class="lead">{svc.summary}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container split-grid split-grid--wide-text">
+      <div class="editorial-copy">
+        <h2 class="display-md">{svc.introHeading}</h2>
+        <p class="lead" style="font-size: 1.06rem;">{svc.introBody}</p>
+        <a class="btn btn-primary" href={`${localizePath(lang, '/contact/')}?service=${slug}`}>
+          <span>{svc.ctaLabel}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+
+      <div class="editorial-media editorial-media--4-3">
+        <Image
+          src={imageMap[svc.imageKey]}
+          alt={svc.imageAlt}
+          widths={[480, 760, 1080]}
+          sizes="(max-width: 859px) 100vw, 45vw"
+          format="webp"
+          quality={82}
+          loading="eager"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-white">
+    <div class="container split-grid" style="align-items: start;">
+      <div>
+        <h2 class="display-md" style="margin-bottom: 1.25rem;">{svc.includesHeading}</h2>
+        <ul class="qaf-list">
+          {svc.includes.map((item) => (
+            <li style="font-size: 1.02rem; color: var(--ink-primary);">
+              <QafDots />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="display-md" style="margin-bottom: 1.25rem;">{svc.forWhoHeading}</h2>
+        <ul class="qaf-list">
+          {svc.forWho.map((item) => (
+            <li style="font-size: 1.02rem; color: var(--ink-secondary);">
+              <QafDots />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section surface-cream" style="border-top: 1px solid var(--rule-light);">
+    <div class="container container--narrow">
+      <h2 class="display-md" style="margin-bottom: 0.85rem;">{svc.prepareHeading}</h2>
+      <p class="lead" style="margin-bottom: 1.5rem; font-size: 1.04rem;">{svc.prepareNote}</p>
+      <ul class="qaf-list" style="margin-bottom: 2rem;">
+        {svc.prepareItems.map((item) => (
+          <li style="font-size: 1.02rem;">
+            <QafDots />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+
+      <div class="transparency-note">{svc.disclaimer}</div>
+    </div>
+  </section>
+
+  <section class="section section--sm surface-petrol">
+    <div class="container">
+      <div class="split-grid" style="align-items: center;">
+        <div>
+          <h2 class="display-md" style="margin-bottom: 0.75rem;">{svc.ctaHeading}</h2>
+          <p class="lead">{svc.ctaBody}</p>
+        </div>
+        <div class="btn-group">
+          <a class="btn btn-orange" href={`${localizePath(lang, '/contact/')}?service=${slug}`}>
+            <span>{svc.ctaLabel}</span>
+            <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+          </a>
+        </div>
+      </div>
+
+      <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--rule-on-dark);">
+        <p class="eyebrow" style="margin-bottom: 1rem;">
+          {lang === 'ar' ? 'خدمات أخرى في مساقك' : 'Other services at MASAQAK'}
+        </p>
+        <div class="split-grid">
+          {otherSlugs.map((os) => {
+            const other = c.services[os];
+            return (
+              <a
+                href={localizePath(lang, other.route)}
+                style="display: flex; flex-direction: column; gap: 0.45rem; padding: 1.25rem; border: 1px solid var(--rule-on-dark); text-decoration: none;"
+              >
+                <span style="font-family: var(--font-en); font-size: 0.82rem; font-weight: 700; color: #FF7038;">
+                  {other.number}
+                </span>
+                <span style="font-size: 1.2rem; font-weight: 700; color: #FFFFFF;">{other.title}</span>
+                <span style="font-size: 0.94rem; color: #DFD4C8;">{other.shortLine}</span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

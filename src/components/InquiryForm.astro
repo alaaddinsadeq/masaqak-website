@@ -1,0 +1,274 @@
+---
+import { CONTENT } from '../data/content';
+import { SITE_CONFIG, localizePath, type Lang } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  defaultService?: string;
+}
+
+const { lang, defaultService = 'consultancy' } = Astro.props;
+const c = CONTENT[lang].contact;
+const payload = {
+  whatsappNumber: SITE_CONFIG.hasWhatsApp ? SITE_CONFIG.whatsappNumber : '',
+  contactEmail: SITE_CONFIG.hasEmail ? SITE_CONFIG.contactEmail : '',
+  greeting: c.messageGreeting,
+  labels: c.messageLabels,
+  subjectPrefix: c.emailSubjectPrefix,
+  copiedText: c.actions.copied,
+  errors: c.errors,
+  serviceLabels: Object.fromEntries(c.fields.serviceOptions.map((o) => [o.value, o.label])),
+};
+---
+<div class="inquiry-panel">
+  <h2 class="display-md">{c.formHeading}</h2>
+  <p class="inquiry-intro">{c.formIntro}</p>
+
+  <form
+    id="masaqak-inquiry-form"
+    class="form-grid"
+    novalidate
+    data-config={JSON.stringify(payload)}
+  >
+    <div class="field">
+      <label for="inq-name">
+        {c.fields.nameLabel}
+        <span class="field-req" aria-hidden="true">*</span>
+      </label>
+      <input
+        type="text"
+        id="inq-name"
+        name="name"
+        autocomplete="name"
+        placeholder={c.fields.namePlaceholder}
+        required
+        aria-describedby="err-name"
+      />
+      <span class="field-error" id="err-name" role="alert"></span>
+    </div>
+
+    <div class="field">
+      <label for="inq-level">
+        {c.fields.levelLabel}
+        <span class="field-req" aria-hidden="true">*</span>
+      </label>
+      <select id="inq-level" name="level" required aria-describedby="err-level">
+        <option value="">{c.fields.levelPlaceholder}</option>
+        {c.fields.levelOptions.map((opt) => (
+          <option value={opt}>{opt}</option>
+        ))}
+      </select>
+      <span class="field-error" id="err-level" role="alert"></span>
+    </div>
+
+    <div class="field">
+      <label for="inq-major">
+        {c.fields.majorLabel}
+        <span class="field-req" aria-hidden="true">*</span>
+      </label>
+      <input
+        type="text"
+        id="inq-major"
+        name="major"
+        placeholder={c.fields.majorPlaceholder}
+        required
+        aria-describedby="err-major"
+      />
+      <span class="field-error" id="err-major" role="alert"></span>
+    </div>
+
+    <div class="field">
+      <label for="inq-service">{c.fields.serviceLabel}</label>
+      <select id="inq-service" name="service">
+        {c.fields.serviceOptions.map((opt) => (
+          <option value={opt.value} selected={opt.value === defaultService}>
+            {opt.label}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="inq-notes">{c.fields.messageLabel}</label>
+      <textarea
+        id="inq-notes"
+        name="notes"
+        rows="4"
+        placeholder={c.fields.messagePlaceholder}
+      ></textarea>
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">
+        <span>{c.actions.prepareMessage}</span>
+        <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+      </button>
+    </div>
+  </form>
+
+  <div class="message-preview-box" id="inquiry-preview" hidden aria-live="polite">
+    <p class="message-preview-label">{c.previewLabel}</p>
+    <pre class="message-preview-text" id="inquiry-preview-text"></pre>
+
+    <div class="btn-group">
+      {SITE_CONFIG.hasWhatsApp && (
+        <a
+          id="inquiry-whatsapp-link"
+          class="btn btn-orange btn-sm"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon name="message" size={18} />
+          <span>{c.actions.openWhatsApp}</span>
+        </a>
+      )}
+      {SITE_CONFIG.hasEmail && (
+        <a id="inquiry-email-link" class="btn btn-petrol btn-sm" href="#">
+          <Icon name="mail" size={18} />
+          <span>{c.actions.openEmail}</span>
+        </a>
+      )}
+      <button type="button" id="inquiry-copy-btn" class="btn btn-outline-dark btn-sm">
+        <Icon name="copy" size={18} />
+        <span>{c.actions.copyMessage}</span>
+      </button>
+    </div>
+
+    <p class="copy-status" id="inquiry-copy-status" role="status" aria-live="polite"></p>
+  </div>
+
+  <p class="form-disclosure">
+    {c.noBackendDisclosure}{' '}
+    <a href={localizePath(lang, '/privacy/')} style="color: #C9470F; font-weight: 700;">
+      {c.privacyLinkLabel}
+    </a>
+  </p>
+</div>
+
+<script is:inline>
+  (() => {
+    const form = document.getElementById('masaqak-inquiry-form');
+    if (!form) return;
+
+    const cfg = JSON.parse(form.getAttribute('data-config') || '{}');
+    const nameInput = document.getElementById('inq-name');
+    const levelInput = document.getElementById('inq-level');
+    const majorInput = document.getElementById('inq-major');
+    const serviceInput = document.getElementById('inq-service');
+    const notesInput = document.getElementById('inq-notes');
+
+    const errName = document.getElementById('err-name');
+    const errLevel = document.getElementById('err-level');
+    const errMajor = document.getElementById('err-major');
+
+    const previewBox = document.getElementById('inquiry-preview');
+    const previewText = document.getElementById('inquiry-preview-text');
+    const whatsappLink = document.getElementById('inquiry-whatsapp-link');
+    const emailLink = document.getElementById('inquiry-email-link');
+    const copyBtn = document.getElementById('inquiry-copy-btn');
+    const copyStatus = document.getElementById('inquiry-copy-status');
+
+    // Allow preselecting service via query param (?service=admissions)
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const svc = params.get('service');
+      if (svc && serviceInput && cfg.serviceLabels && cfg.serviceLabels[svc]) {
+        serviceInput.value = svc;
+      }
+    } catch {}
+
+    function setError(input, errEl, message) {
+      if (!input || !errEl) return;
+      errEl.textContent = message;
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    let latestMessage = '';
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (copyStatus) copyStatus.textContent = '';
+
+      const name = (nameInput?.value || '').trim();
+      const level = (levelInput?.value || '').trim();
+      const major = (majorInput?.value || '').trim();
+      const serviceVal = serviceInput?.value || 'general';
+      const serviceLabel = (cfg.serviceLabels && cfg.serviceLabels[serviceVal]) || serviceVal;
+      const notes = (notesInput?.value || '').trim();
+
+      let valid = true;
+      setError(nameInput, errName, '');
+      setError(levelInput, errLevel, '');
+      setError(majorInput, errMajor, '');
+
+      if (!name) {
+        setError(nameInput, errName, cfg.errors.nameRequired);
+        valid = false;
+      }
+      if (!level) {
+        setError(levelInput, errLevel, cfg.errors.levelRequired);
+        valid = false;
+      }
+      if (!major) {
+        setError(majorInput, errMajor, cfg.errors.majorRequired);
+        valid = false;
+      }
+
+      if (!valid) {
+        const firstInvalid = form.querySelector('[aria-invalid="true"]');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const lines = [
+        cfg.greeting,
+        '',
+        `- ${cfg.labels.name}: ${name}`,
+        `- ${cfg.labels.level}: ${level}`,
+        `- ${cfg.labels.major}: ${major}`,
+        `- ${cfg.labels.service}: ${serviceLabel}`,
+      ];
+      if (notes) {
+        lines.push(`- ${cfg.labels.notes}: ${notes}`);
+      }
+
+      latestMessage = lines.join('\n');
+      if (previewText) previewText.textContent = latestMessage;
+
+      if (whatsappLink && cfg.whatsappNumber) {
+        whatsappLink.href = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(latestMessage)}`;
+      }
+      if (emailLink && cfg.contactEmail) {
+        const subject = `${cfg.subjectPrefix} (${name})`;
+        emailLink.href = `mailto:${cfg.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(latestMessage)}`;
+      }
+
+      if (previewBox) {
+        previewBox.hidden = false;
+        previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (!latestMessage) return;
+        try {
+          await navigator.clipboard.writeText(latestMessage);
+          if (copyStatus) copyStatus.textContent = cfg.copiedText;
+        } catch {
+          if (previewText) {
+            const range = document.createRange();
+            range.selectNodeContents(previewText);
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+          }
+        }
+      });
+    }
+  })();
+</script>

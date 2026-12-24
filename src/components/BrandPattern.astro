@@ -1,0 +1,68 @@
+---
+interface Props {
+  variant?: 'pattern-dark' | 'motif-orange' | 'motif-dark';
+  side?: 'start' | 'end';
+  idSuffix?: string;
+}
+
+const { variant = 'pattern-dark', side = 'end', idSuffix = 'main' } = Astro.props;
+const patternId = `masaqak-m-pat-${idSuffix}`;
+---
+{variant === 'pattern-dark' && (
+  <div class={`brand-pattern brand-pattern--${side}`} aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+      <defs>
+        <pattern id={patternId} width="144" height="128" patternUnits="userSpaceOnUse">
+          <path
+            d="M16 112V64c0-22 12-34 26-34 11 0 18 6 26 20l14 23 14-23c8-14 15-20 26-20 14 0 26 12 26 34v48"
+            fill="none"
+            stroke="#134A5A"
+            stroke-width="20"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.7"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill={`url(#${patternId})`} />
+    </svg>
+  </div>
+)}
+
+{variant === 'motif-orange' && (
+  <svg
+    class="m-motif-bg"
+    viewBox="0 0 360 320"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M36 310V152c0-54 28-84 64-84 26 0 44 16 62 46l24 39 24-39c18-30 36-46 62-46 36 0 64 30 64 84v158"
+      stroke="#FFFFFF"
+      stroke-width="58"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.14"
+    />
+  </svg>
+)}
+
+{variant === 'motif-dark' && (
+  <svg
+    class="m-motif-bg"
+    viewBox="0 0 360 320"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <path
+      d="M36 310V152c0-54 28-84 64-84 26 0 44 16 62 46l24 39 24-39c18-30 36-46 62-46 36 0 64 30 64 84v158"
+      stroke="#FFF4E8"
+      stroke-width="58"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      opacity="0.06"
+    />
+  </svg>
+)}

@@ -1,0 +1,216 @@
+---
+import { Image } from 'astro:assets';
+import campusImg from '../../assets/malaysia-university-campus.jpg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT, type ServiceSlug } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+const serviceOrder: ServiceSlug[] = ['admissions', 'consultancy', 'student-services'];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/"
+  title={c.seo.homeTitle}
+  description={c.seo.homeDescription}
+>
+  <!-- 1. Hero — Petrol Teal with official M-pattern & official two-figure symbol -->
+  <section class="hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`hero-${lang}`} />
+    <div class="container hero-grid">
+      <div>
+        <p class="eyebrow">
+          <QafDots />
+          <span>{c.home.heroEyebrow}</span>
+        </p>
+        <h1 class="display-xl hero-title">{c.home.heroTitle}</h1>
+        <p class="hero-subtitle">{c.home.heroSubtitle}</p>
+        <div class="btn-group">
+          <a class="btn btn-orange" href={localizePath(lang, '/contact/')}>
+            <span>{c.home.heroPrimaryCta}</span>
+            <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+          </a>
+          <a class="btn btn-outline-light" href={localizePath(lang, '/services/')}>
+            {c.home.heroSecondaryCta}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-mark-panel">
+        <img
+          class="hero-symbol"
+          src="/brand/masaqak-symbol-on-dark.svg"
+          width="343"
+          height="369"
+          alt={lang === 'ar' ? 'رمز مساقك: المستشار والطالب جنبًا إلى جنب يشكلان حرف M' : 'MASAQAK symbol: consultant and student standing side by side forming the letter M'}
+          loading="eager"
+          decoding="async"
+        />
+        <p class="hero-mark-caption">{c.home.heroLogoCaption}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Introduction — Cream canvas with authentic Malaysian campus visual -->
+  <section class="section surface-cream">
+    <div class="container split-grid split-grid--wide-media">
+      <div class="editorial-media editorial-media--16-9">
+        <Image
+          src={campusImg}
+          alt={c.home.introImageAlt}
+          widths={[480, 760, 1120]}
+          sizes="(max-width: 859px) 100vw, 52vw"
+          format="webp"
+          quality={82}
+          loading="lazy"
+        />
+      </div>
+
+      <div class="editorial-copy">
+        <p class="eyebrow">{c.home.introEyebrow}</p>
+        <h2 class="display-md">{c.home.introHeading}</h2>
+        <p class="lead">{c.home.introBody}</p>
+        <a class="editorial-link" href={localizePath(lang, '/about/')}>
+          <span>{c.home.introLinkLabel}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Three Core Services — White editorial surface with crisp orange top rules (Brand Guidelines p.3) -->
+  <section class="section surface-white">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">{c.home.servicesEyebrow}</p>
+        <h2 class="display-lg">{c.home.servicesHeading}</h2>
+        <p class="lead">{c.home.servicesIntro}</p>
+      </div>
+
+      <div class="services-grid">
+        {serviceOrder.map((slug) => {
+          const svc = c.services[slug];
+          return (
+            <article class="service-column">
+              <div class="service-column-head">
+                <QafDots />
+                <span class="service-num">{svc.number}</span>
+              </div>
+              <h3 class="title-sm">{svc.title}</h3>
+              <p>{svc.summary}</p>
+              <a class="editorial-link" href={localizePath(lang, svc.route)}>
+                <span>{c.home.servicesExploreLabel}</span>
+                <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+              </a>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. How We Work — Deep Petrol hairline steps -->
+  <section class="section surface-petrol">
+    <BrandPattern variant="motif-dark" />
+    <div class="container has-motif-content">
+      <div class="section-header">
+        <p class="eyebrow">{c.home.processEyebrow}</p>
+        <h2 class="display-lg">{c.home.processHeading}</h2>
+        <p class="lead">{c.home.processSubtitle}</p>
+      </div>
+
+      <div class="steps-grid">
+        {c.processSteps.map((step) => (
+          <div class="step-item">
+            <span class="step-num">{step.number}</span>
+            <h3>{step.title}</h3>
+            <p>{step.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Decision Callout Band — Official Orange (#FF7038) with Petrol ink & oversized M motif (post-3!) -->
+  <section class="decision-band surface-orange">
+    <BrandPattern variant="motif-orange" />
+    <div class="container decision-grid">
+      <div>
+        <p class="eyebrow">{c.home.decisionEyebrow}</p>
+        <h2 class="display-lg" style="margin-bottom: 1rem;">{c.home.decisionHeading}</h2>
+        <p class="lead" style="color: #0B3A48; max-width: 52ch;">{c.home.decisionBody}</p>
+      </div>
+
+      <div class="editorial-copy" style="gap: 1.5rem;">
+        <ul class="qaf-list">
+          {c.home.decisionPoints.map((point) => (
+            <li>
+              <QafDots />
+              <span>{point}</span>
+            </li>
+          ))}
+        </ul>
+        <a class="btn btn-petrol" href={`${localizePath(lang, '/contact/')}?service=consultancy`}>
+          <span>{c.home.decisionCta}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Brand Meaning — Cream editorial band with official vertical/compact color mark -->
+  <section class="section surface-cream">
+    <div class="container split-grid">
+      <div class="editorial-copy">
+        <h2 class="display-md">{c.home.meaningHeading}</h2>
+        <p class="lead">{c.home.meaningBody}</p>
+        <a class="editorial-link" href={localizePath(lang, '/about/')}>
+          <span>{c.home.meaningLink}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+
+      <div style="display: flex; justify-content: center; padding-block: 1rem;">
+        <img
+          src="/brand/masaqak-vertical-color.svg"
+          width="240"
+          height="375"
+          style="width: clamp(170px, 24vw, 235px); height: auto;"
+          alt={lang === 'ar' ? 'الشعار العمودي الرسمي لمساقك للخدمات والاستشارات الطلابية' : 'Official vertical MASAQAK logo'}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Final Call to Action — White with crisp Petrol divider -->
+  <section class="section section--sm surface-white" style="border-top: 1px solid var(--rule-light);">
+    <div class="container container--narrow" style="text-align: center;">
+      <QafDots />
+      <h2 class="display-md" style="margin-top: 0.9rem; margin-bottom: 0.9rem;">
+        {c.home.finalCtaHeading}
+      </h2>
+      <p class="lead" style="margin-inline: auto; max-width: 56ch; margin-bottom: 2rem;">
+        {c.home.finalCtaBody}
+      </p>
+      <div class="btn-group" style="justify-content: center;">
+        <a class="btn btn-primary" href={localizePath(lang, '/contact/')}>
+          <span>{c.home.finalCtaPrimary}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+        <a class="btn btn-outline-dark" href={localizePath(lang, '/faq/')}>
+          {c.home.finalCtaSecondary}
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

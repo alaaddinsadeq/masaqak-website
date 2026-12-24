@@ -1,0 +1,142 @@
+---
+import { CONTENT } from '../data/content';
+import {
+  SITE_CONFIG,
+  alternateLang,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  hasDirectContact,
+  localizePath,
+  type Lang,
+} from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  routePath: string;
+}
+
+const { lang, routePath } = Astro.props;
+const c = CONTENT[lang];
+const otherLang = alternateLang(lang);
+const whatsappUrl = buildWhatsAppUrl(
+  lang === 'ar' ? 'أهلًا بكم فريق مساقك، أرغب في الاستفسار.' : 'Hello MASAQAK team, I would like to make an inquiry.'
+);
+const mailtoUrl = buildMailtoUrl(
+  lang === 'ar' ? 'استفسار طلابي — مساقك' : 'Student Inquiry — MASAQAK',
+  ''
+);
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href={localizePath(lang, '/')} aria-label={c.brandName}>
+          <img
+            class="footer-brand-logo"
+            src="/brand/masaqak-horizontal-on-dark.svg"
+            width="872"
+            height="370"
+            alt={lang === 'ar' ? 'شعار مساقك للخدمات والاستشارات الطلابية' : 'MASAQAK Student Services & Consulting logo'}
+            loading="lazy"
+            decoding="async"
+          />
+        </a>
+        <p class="footer-about">{c.footer.aboutLine}</p>
+        <p class="footer-note" style="margin-top: 0.75rem;">{c.footer.locationLabel}</p>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">{c.footer.navHeading}</h2>
+        <ul class="footer-links">
+          <li><a href={localizePath(lang, '/')}>{c.nav.home}</a></li>
+          <li><a href={localizePath(lang, '/about/')}>{c.nav.about}</a></li>
+          <li><a href={localizePath(lang, '/services/')}>{c.nav.services}</a></li>
+          <li><a href={localizePath(lang, '/faq/')}>{c.nav.faq}</a></li>
+          <li><a href={localizePath(lang, '/contact/')}>{c.nav.contact}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">{c.footer.servicesHeading}</h2>
+        <ul class="footer-links">
+          <li>
+            <a href={localizePath(lang, '/services/admissions/')}>
+              {c.services.admissions.title}
+            </a>
+          </li>
+          <li>
+            <a href={localizePath(lang, '/services/consultancy/')}>
+              {c.services.consultancy.title}
+            </a>
+          </li>
+          <li>
+            <a href={localizePath(lang, '/services/student-services/')}>
+              {c.services['student-services'].title}
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-heading">{c.footer.connectHeading}</h2>
+        {hasDirectContact() ? (
+          <ul class="footer-links">
+            {whatsappUrl && (
+              <li>
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  {c.contact.whatsappLabel}
+                </a>
+              </li>
+            )}
+            {mailtoUrl && (
+              <li>
+                <a href={mailtoUrl}>{SITE_CONFIG.contactEmail}</a>
+              </li>
+            )}
+            {SITE_CONFIG.hasPhone && (
+              <li>
+                <a href={`tel:${SITE_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`} dir="ltr">
+                  {SITE_CONFIG.phoneDisplay}
+                </a>
+              </li>
+            )}
+            {SITE_CONFIG.socials.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  {s.label[lang]}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="footer-note">
+            {c.footer.contactPendingShort}
+            <br />
+            <a
+              href={localizePath(lang, '/contact/')}
+              style="color: #FF7038; text-decoration: none; font-weight: 700; display: inline-block; margin-top: 0.45rem;"
+            >
+              {c.nav.cta}
+            </a>
+          </p>
+        )}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {year} {c.footer.copyright}</p>
+      <div class="footer-bottom-links">
+        <a href={localizePath(lang, '/privacy/')}>{c.footer.privacyLink}</a>
+        <a href={localizePath(otherLang, routePath)} hreflang={otherLang} lang={otherLang}>
+          {c.languageSwitchLabel}
+        </a>
+        <a href="#site-top" style="display: inline-flex; align-items: center; gap: 0.35rem;">
+          <span>{c.footer.backToTop}</span>
+          <Icon name="arrow-up" size={16} />
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>

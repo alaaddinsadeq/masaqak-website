@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/faq/"
+  title={c.seo.faqTitle}
+  description={c.seo.faqDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.faq, routePath: '/faq/' },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`faq-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.breadcrumbs.faq}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{c.faq.eyebrow}</span></p>
+      <h1 class="display-lg">{c.faq.title}</h1>
+      <p class="lead">{c.faq.lead}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container container--narrow">
+      <div class="faq-list">
+        {c.faq.items.map((item, idx) => (
+          <details class="faq-item" open={idx === 0}>
+            <summary>
+              <span>{item.question}</span>
+              <span class="faq-toggle-icon" aria-hidden="true">
+                <Icon name="plus" size={20} />
+              </span>
+            </summary>
+            <div class="faq-answer">
+              <p>{item.answer}</p>
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sm surface-white" style="border-top: 1px solid var(--rule-light);">
+    <div class="container container--narrow" style="text-align: center;">
+      <h2 class="display-md" style="margin-bottom: 0.85rem;">{c.faq.ctaHeading}</h2>
+      <p class="lead" style="margin-inline: auto; max-width: 52ch; margin-bottom: 1.75rem;">
+        {c.faq.ctaBody}
+      </p>
+      <a class="btn btn-primary" href={localizePath(lang, '/contact/')}>
+        <span>{c.faq.ctaLabel}</span>
+        <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,113 @@
+---
+import { Image } from 'astro:assets';
+import documentsImg from '../../assets/university-admission-documents.jpg';
+import advisingImg from '../../assets/student-consultancy-session.jpg';
+import studentLifeImg from '../../assets/student-life-kuala-lumpur.jpg';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BrandPattern from '../BrandPattern.astro';
+import QafDots from '../QafDots.astro';
+import Icon from '../Icon.astro';
+import { CONTENT, type ServiceSlug } from '../../data/content';
+import { localizePath, type Lang } from '../../data/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = CONTENT[lang];
+const imageMap = {
+  documents: documentsImg,
+  advising: advisingImg,
+  studentLife: studentLifeImg,
+};
+const order: ServiceSlug[] = ['admissions', 'consultancy', 'student-services'];
+---
+<BaseLayout
+  lang={lang}
+  routePath="/services/"
+  title={c.seo.servicesTitle}
+  description={c.seo.servicesDescription}
+  breadcrumbs={[
+    { name: c.breadcrumbs.home, routePath: '/' },
+    { name: c.breadcrumbs.services, routePath: '/services/' },
+  ]}
+>
+  <section class="page-hero">
+    <BrandPattern variant="pattern-dark" side="end" idSuffix={`services-${lang}`} />
+    <div class="container page-hero-content">
+      <nav class="breadcrumbs" aria-label={lang === 'ar' ? 'مسار الصفحة' : 'Breadcrumb'}>
+        <a href={localizePath(lang, '/')}>{c.breadcrumbs.home}</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{c.breadcrumbs.services}</span>
+      </nav>
+      <p class="eyebrow"><QafDots /><span>{c.servicesOverview.eyebrow}</span></p>
+      <h1 class="display-lg">{c.servicesOverview.title}</h1>
+      <p class="lead">{c.servicesOverview.lead}</p>
+    </div>
+  </section>
+
+  <section class="section surface-cream">
+    <div class="container">
+      {order.map((slug, idx) => {
+        const svc = c.services[slug];
+        return (
+          <article class={`service-band-row ${idx % 2 === 1 ? 'service-band-row--reverse' : ''}`}>
+            <div class="editorial-media editorial-media--4-3 service-band-media">
+              <Image
+                src={imageMap[svc.imageKey]}
+                alt={svc.imageAlt}
+                widths={[480, 760, 1080]}
+                sizes="(max-width: 859px) 100vw, 48vw"
+                format="webp"
+                quality={82}
+                loading={idx === 0 ? 'eager' : 'lazy'}
+              />
+            </div>
+
+            <div class="editorial-copy">
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <QafDots />
+                <span class="service-num">{svc.number}</span>
+              </div>
+              <h2 class="display-md">{svc.title}</h2>
+              <p class="lead" style="font-size: 1.05rem;">{svc.summary}</p>
+              <ul class="qaf-list">
+                {svc.includes.slice(0, 3).map((point) => (
+                  <li style="font-size: 0.96rem; color: var(--ink-secondary);">
+                    <QafDots />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+              <a class="btn btn-outline-dark btn-sm" href={localizePath(lang, svc.route)}>
+                <span>{c.servicesOverview.viewDetailsLabel}</span>
+                <span class="directional-arrow"><Icon name="arrow-right" size={16} /></span>
+              </a>
+            </div>
+          </article>
+        );
+      })}
+
+      <div class="transparency-note" style="margin-top: 2.5rem;">
+        {c.servicesOverview.scopeNote}
+      </div>
+    </div>
+  </section>
+
+  <section class="decision-band surface-orange">
+    <BrandPattern variant="motif-orange" />
+    <div class="container decision-grid">
+      <div>
+        <h2 class="display-md" style="margin-bottom: 0.75rem;">{c.servicesOverview.ctaHeading}</h2>
+        <p class="lead" style="color: #0B3A48;">{c.servicesOverview.ctaBody}</p>
+      </div>
+      <div style="display: flex; justify-content: flex-start;">
+        <a class="btn btn-petrol" href={localizePath(lang, '/contact/')}>
+          <span>{c.servicesOverview.ctaLabel}</span>
+          <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
