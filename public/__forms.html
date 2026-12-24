@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>MASAQAK Netlify Forms Definition</title>
+  </head>
+  <body>
+    <!-- Static form skeleton so Netlify build-time form detection always registers masaqak-contact with exact field names -->
+    <form name="masaqak-contact" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="masaqak-contact" />
+      <input type="hidden" name="subject" value="New inquiry from MASAQAK website (%{formName})" />
+      <input type="hidden" name="language" value="" />
+      <input type="text" name="bot-field" />
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <input type="tel" name="phone" />
+      <select name="service">
+        <option value="consultancy">Student Consulting</option>
+        <option value="admissions">Admission &amp; Registration</option>
+        <option value="student-services">Student Services</option>
+        <option value="general">General question</option>
+      </select>
+      <textarea name="message"></textarea>
+    </form>
+  </body>
+</html>

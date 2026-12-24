@@ -1633,6 +1633,260 @@ html[dir='rtl'] .btn:hover .directional-arrow {
   line-height: 1.85;
 }
 
+/* Contact Phone Copy & Social Icon Polish */
+.channel-item--phone {
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.channel-item-link {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.copy-inline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  background-color: var(--masaqak-cream);
+  border: 1.5px solid var(--rule-light);
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--masaqak-petrol);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.copy-inline-btn:hover {
+  border-color: var(--masaqak-petrol);
+  background-color: var(--masaqak-white);
+}
+
+.copy-inline-btn[data-copied='true'] {
+  background-color: var(--masaqak-petrol);
+  border-color: var(--masaqak-petrol);
+  color: var(--masaqak-white);
+}
+
+.social-chip {
+  color: var(--masaqak-petrol);
+  transition: border-color var(--dur-fast) var(--ease-out),
+              background-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.social-chip:hover {
+  background-color: var(--masaqak-petrol);
+  border-color: var(--masaqak-petrol);
+  color: var(--masaqak-white);
+}
+
+/* Netlify Contact Form States */
+.field-optional {
+  font-weight: 500;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  margin-inline-start: 0.35rem;
+}
+
+.field textarea[aria-invalid='true'] {
+  border-color: var(--masaqak-deep-orange);
+}
+
+.btn:disabled {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.form-status-banner {
+  margin-top: 1.35rem;
+  padding: 1.15rem 1.3rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.form-status-banner[hidden] {
+  display: none;
+}
+
+.form-status-banner p {
+  margin-top: 0.35rem;
+  color: var(--ink-secondary);
+}
+
+.form-status-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--masaqak-petrol);
+}
+
+.form-status-banner--success {
+  background-color: var(--masaqak-cream);
+  border: 1.5px solid var(--masaqak-petrol);
+  border-inline-start: 4px solid var(--masaqak-petrol);
+}
+
+.form-status-banner--error {
+  background-color: var(--masaqak-cream);
+  border: 1.5px solid var(--masaqak-deep-orange);
+  border-inline-start: 4px solid var(--masaqak-deep-orange);
+  color: var(--masaqak-petrol);
+}
+
+.form-alt-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.35rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--rule-light);
+  font-size: 0.93rem;
+  color: var(--ink-secondary);
+}
+
+/* Footer Contact Links, Social Icon Buttons & AsaasWeb Credit */
+.footer-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.footer-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.15rem;
+}
+
+.footer-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--rule-on-dark);
+  border-radius: var(--radius-sm);
+  color: var(--masaqak-cream);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out);
+}
+
+.footer-social-btn:hover {
+  background-color: var(--masaqak-orange);
+  border-color: var(--masaqak-orange);
+  color: var(--masaqak-petrol);
+}
+
+.footer-bottom-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.footer-credit {
+  font-family: var(--font-en);
+  font-size: 0.82rem;
+  color: var(--ink-on-dark-muted);
+  opacity: 0.9;
+}
+
+.footer-credit a {
+  color: var(--masaqak-cream);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 112, 56, 0.55);
+  transition: color var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
+}
+
+.footer-credit a:hover {
+  color: var(--masaqak-orange);
+  border-bottom-color: var(--masaqak-orange);
+}
+
+/* Clearance so floating WhatsApp button never overlaps footer links on mobile */
+.site-footer {
+  padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 960px) {
+  .site-footer {
+    padding-bottom: 2.25rem;
+  }
+}
+
+/* Fixed Floating WhatsApp Button (LTR: bottom-right, RTL: bottom-left) */
+.floating-whatsapp {
+  position: fixed;
+  bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background-color: var(--masaqak-petrol);
+  color: var(--masaqak-white);
+  border: 2px solid rgba(255, 244, 232, 0.45);
+  box-shadow: 0 8px 24px rgba(7, 42, 53, 0.28);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-out),
+              border-color var(--dur-fast) var(--ease-out),
+              color var(--dur-fast) var(--ease-out),
+              transform var(--dur-fast) var(--ease-out);
+}
+
+html[dir='ltr'] .floating-whatsapp {
+  right: calc(1.15rem + env(safe-area-inset-right, 0px));
+}
+
+html[dir='rtl'] .floating-whatsapp {
+  left: calc(1.15rem + env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 768px) {
+  .floating-whatsapp {
+    width: 58px;
+    height: 58px;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  html[dir='ltr'] .floating-whatsapp {
+    right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  }
+  html[dir='rtl'] .floating-whatsapp {
+    left: calc(1.5rem + env(safe-area-inset-left, 0px));
+  }
+}
+
+.floating-whatsapp:hover {
+  background-color: var(--masaqak-orange);
+  border-color: var(--masaqak-petrol);
+  color: var(--masaqak-petrol);
+  transform: translateY(-2px);
+}
+
+.floating-whatsapp:focus-visible {
+  outline: 3px solid var(--masaqak-orange);
+  outline-offset: 3px;
+}
+
 /* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   html {

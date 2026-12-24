@@ -4,8 +4,6 @@ import {
   SITE_CONFIG,
   alternateLang,
   buildMailtoUrl,
-  buildWhatsAppUrl,
-  hasDirectContact,
   localizePath,
   type Lang,
 } from '../data/site';
@@ -19,12 +17,8 @@ interface Props {
 const { lang, routePath } = Astro.props;
 const c = CONTENT[lang];
 const otherLang = alternateLang(lang);
-const whatsappUrl = buildWhatsAppUrl(
-  lang === 'ar' ? 'أهلًا بكم فريق مساقك، أرغب في الاستفسار.' : 'Hello MASAQAK team, I would like to make an inquiry.'
-);
 const mailtoUrl = buildMailtoUrl(
-  lang === 'ar' ? 'استفسار طلابي — مساقك' : 'Student Inquiry — MASAQAK',
-  ''
+  lang === 'ar' ? 'استفسار طلابي — مساقك' : 'Student Inquiry — MASAQAK'
 );
 const year = new Date().getFullYear();
 ---
@@ -81,52 +75,58 @@ const year = new Date().getFullYear();
 
       <div>
         <h2 class="footer-heading">{c.footer.connectHeading}</h2>
-        {hasDirectContact() ? (
-          <ul class="footer-links">
-            {whatsappUrl && (
-              <li>
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  {c.contact.whatsappLabel}
-                </a>
-              </li>
-            )}
-            {mailtoUrl && (
-              <li>
-                <a href={mailtoUrl}>{SITE_CONFIG.contactEmail}</a>
-              </li>
-            )}
-            {SITE_CONFIG.hasPhone && (
-              <li>
-                <a href={`tel:${SITE_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`} dir="ltr">
-                  {SITE_CONFIG.phoneDisplay}
-                </a>
-              </li>
-            )}
-            {SITE_CONFIG.socials.map((s) => (
-              <li>
-                <a href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.label[lang]}
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="footer-note">
-            {c.footer.contactPendingShort}
-            <br />
+        <ul class="footer-links">
+          <li>
             <a
-              href={localizePath(lang, '/contact/')}
-              style="color: #FF7038; text-decoration: none; font-weight: 700; display: inline-block; margin-top: 0.45rem;"
+              class="footer-contact-link"
+              href={SITE_CONFIG.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
             >
-              {c.nav.cta}
+              <Icon name="whatsapp" size={16} />
+              <span>{SITE_CONFIG.phoneDisplay}</span>
             </a>
-          </p>
-        )}
+          </li>
+          <li>
+            <a class="footer-contact-link" href={mailtoUrl} dir="ltr">
+              <Icon name="mail" size={16} />
+              <span>{SITE_CONFIG.contactEmail}</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="footer-socials" aria-label={c.contact.socialsLabel}>
+          {SITE_CONFIG.socials.map((s) => (
+            <a
+              class="footer-social-btn"
+              href={s.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={s.ariaLabel[lang]}
+              title={s.label[lang]}
+            >
+              <Icon name={s.id} size={18} />
+            </a>
+          ))}
+        </div>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>© {year} {c.footer.copyright}</p>
+      <div class="footer-bottom-meta">
+        <p>© {year} {c.footer.copyright}</p>
+        <p class="footer-credit" dir="ltr">
+          {SITE_CONFIG.developerCredit.label}{' '}
+          <a
+            href={SITE_CONFIG.developerCredit.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {SITE_CONFIG.developerCredit.name}
+          </a>
+        </p>
+      </div>
       <div class="footer-bottom-links">
         <a href={localizePath(lang, '/privacy/')}>{c.footer.privacyLink}</a>
         <a href={localizePath(otherLang, routePath)} hreflang={otherLang} lang={otherLang}>

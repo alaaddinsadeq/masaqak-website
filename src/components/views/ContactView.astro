@@ -8,8 +8,6 @@ import { CONTENT } from '../../data/content';
 import {
   SITE_CONFIG,
   buildMailtoUrl,
-  buildWhatsAppUrl,
-  hasDirectContact,
   localizePath,
   type Lang,
 } from '../../data/site';
@@ -20,8 +18,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const c = CONTENT[lang];
-const whatsappUrl = buildWhatsAppUrl(c.contact.messageGreeting);
-const mailtoUrl = buildMailtoUrl(c.contact.emailSubjectPrefix, '');
+const mailtoUrl = buildMailtoUrl(c.contact.emailSubjectPrefix);
 ---
 <BaseLayout
   lang={lang}
@@ -67,73 +64,94 @@ const mailtoUrl = buildMailtoUrl(c.contact.emailSubjectPrefix, '');
 
         <div class="channel-block">
           <h2 class="title-sm" style="margin-bottom: 0.6rem;">{c.contact.channelsHeading}</h2>
-          {hasDirectContact() ? (
-            <>
-              <div class="channel-list">
-                {whatsappUrl && (
-                  <a
-                    class="channel-item"
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span class="channel-item-meta">
-                      <Icon name="message" size={20} />
-                      <span>{c.contact.whatsappLabel}</span>
-                    </span>
-                    <span class="channel-item-value">+{SITE_CONFIG.whatsappNumber}</span>
-                  </a>
-                )}
-
-                {mailtoUrl && (
-                  <a class="channel-item" href={mailtoUrl}>
-                    <span class="channel-item-meta">
-                      <Icon name="mail" size={20} />
-                      <span>{c.contact.emailLabel}</span>
-                    </span>
-                    <span class="channel-item-value">{SITE_CONFIG.contactEmail}</span>
-                  </a>
-                )}
-
-                {SITE_CONFIG.hasPhone && (
-                  <a
-                    class="channel-item"
-                    href={`tel:${SITE_CONFIG.phoneDisplay.replace(/[^\d+]/g, '')}`}
-                  >
-                    <span class="channel-item-meta">
-                      <Icon name="phone" size={20} />
-                      <span>{c.contact.phoneLabel}</span>
-                    </span>
-                    <span class="channel-item-value">{SITE_CONFIG.phoneDisplay}</span>
-                  </a>
-                )}
-              </div>
-              <p style="margin-top: 0.9rem; font-size: 0.88rem; color: var(--ink-muted);">
-                {c.contact.externalNotice}
-              </p>
-            </>
-          ) : (
-            <div class="transparency-note" style="margin-top: 0.75rem;">
-              {c.contact.channelsPendingNote}
+          <div class="channel-list">
+            <div class="channel-item channel-item--phone">
+              <a
+                class="channel-item-link"
+                href={SITE_CONFIG.whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="channel-item-meta">
+                  <Icon name="whatsapp" size={20} />
+                  <span>{c.contact.whatsappLabel}</span>
+                </span>
+                <span class="channel-item-value" dir="ltr">{SITE_CONFIG.phoneDisplay}</span>
+              </a>
+              <button
+                type="button"
+                class="copy-inline-btn"
+                data-copy-phone={SITE_CONFIG.phoneDisplay}
+                data-copied-label={c.contact.phoneCopiedLabel}
+                aria-label={`${c.contact.copyPhoneLabel}: ${SITE_CONFIG.phoneDisplay}`}
+              >
+                <Icon name="copy" size={16} />
+                <span class="copy-inline-text">{c.contact.copyPhoneLabel}</span>
+              </button>
             </div>
-          )}
+
+            <a class="channel-item" href={mailtoUrl}>
+              <span class="channel-item-meta">
+                <Icon name="mail" size={20} />
+                <span>{c.contact.emailLabel}</span>
+              </span>
+              <span class="channel-item-value" dir="ltr">{SITE_CONFIG.contactEmail}</span>
+            </a>
+          </div>
+          <p style="margin-top: 0.9rem; font-size: 0.88rem; color: var(--ink-muted);">
+            {c.contact.externalNotice}
+          </p>
         </div>
 
-        {SITE_CONFIG.socials.length > 0 && (
-          <div class="channel-block">
-            <h2 class="title-sm">{c.contact.socialsLabel}</h2>
-            <div class="social-links-row">
-              {SITE_CONFIG.socials.map((s) => (
-                <a class="social-chip" href={s.url} target="_blank" rel="noopener noreferrer">
-                  {s.label[lang]}
-                </a>
-              ))}
-            </div>
+        <div class="channel-block">
+          <h2 class="title-sm" style="margin-bottom: 0.25rem;">{c.contact.socialsLabel}</h2>
+          <p style="font-size: 0.9rem; color: var(--ink-muted); margin-bottom: 0.75rem;" dir="ltr">
+            @{SITE_CONFIG.socialUsername}
+          </p>
+          <div class="social-links-row">
+            {SITE_CONFIG.socials.map((s) => (
+              <a
+                class="social-chip"
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.ariaLabel[lang]}
+              >
+                <Icon name={s.id} size={18} />
+                <span>{s.label[lang]}</span>
+              </a>
+            ))}
           </div>
-        )}
+        </div>
       </div>
 
       <InquiryForm lang={lang} />
     </div>
   </section>
+
+  <script is:inline>
+    (() => {
+      document.querySelectorAll('[data-copy-phone]').forEach((btn) => {
+        const textEl = btn.querySelector('.copy-inline-text');
+        const originalText = textEl ? textEl.textContent : '';
+        const phone = btn.getAttribute('data-copy-phone') || '';
+        const copiedLabel = btn.getAttribute('data-copied-label') || 'Copied';
+
+        btn.addEventListener('click', async () => {
+          if (!phone) return;
+          try {
+            await navigator.clipboard.writeText(phone);
+            if (textEl) textEl.textContent = copiedLabel;
+            btn.setAttribute('data-copied', 'true');
+            setTimeout(() => {
+              if (textEl) textEl.textContent = originalText;
+              btn.removeAttribute('data-copied');
+            }, 2200);
+          } catch {
+            // Silent fallback: phone link itself stays selectable/tappable
+          }
+        });
+      });
+    })();
+  </script>
 </BaseLayout>

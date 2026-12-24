@@ -166,48 +166,49 @@ export interface LocalizedContent {
     emailLabel: string;
     phoneLabel: string;
     socialsLabel: string;
-    channelsPendingNote: string;
+    copyPhoneLabel: string;
+    phoneCopiedLabel: string;
     externalNotice: string;
     formHeading: string;
     formIntro: string;
     fields: {
       nameLabel: string;
       namePlaceholder: string;
-      levelLabel: string;
-      levelPlaceholder: string;
-      levelOptions: string[];
-      majorLabel: string;
-      majorPlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      phoneLabel: string;
+      phoneOptional: string;
+      phonePlaceholder: string;
       serviceLabel: string;
+      servicePlaceholder: string;
       serviceOptions: { value: string; label: string }[];
       messageLabel: string;
       messagePlaceholder: string;
     };
     errors: {
       nameRequired: string;
-      levelRequired: string;
-      majorRequired: string;
+      emailRequired: string;
+      emailInvalid: string;
+      serviceRequired: string;
+      messageRequired: string;
     };
     actions: {
-      prepareMessage: string;
+      submit: string;
+      submitting: string;
       openWhatsApp: string;
       openEmail: string;
-      copyMessage: string;
-      copied: string;
     };
-    previewLabel: string;
+    status: {
+      successTitle: string;
+      successBody: string;
+      errorTitle: string;
+      errorBody: string;
+    };
+    orWhatsAppText: string;
     privacyHint: string;
     privacyLinkLabel: string;
-    messageGreeting: string;
-    messageLabels: {
-      name: string;
-      level: string;
-      major: string;
-      service: string;
-      notes: string;
-    };
     emailSubjectPrefix: string;
-    noBackendDisclosure: string;
+    formDisclosure: string;
   };
   privacy: {
     eyebrow: string;
@@ -559,7 +560,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
         {
           question: 'كيف يتم التواصل وإرسال الاستفسار عبر هذا الموقع؟',
           answer:
-            'هذا الموقع لا يستخدم قاعدة بيانات ولا يرسل بياناتك تلقائيًا لأي جهة. يمكنك استخدام نموذج «جهّز رسالتك» في صفحة التواصل لترتيب تفاصيل استفسارك ونسخها أو إرسالها مباشرة عبر القناة الرسمية المتاحة.',
+            'يمكنك مراسلتنا مباشرة عبر واتساب على الرقم +601156664012 أو البريد الإلكتروني info@masaqak.com، أو استخدام نموذج التواصل في صفحة «تواصل معنا» لإرسال استفسارك مباشرة عبر معالجة نماذج Netlify.',
         },
       ],
       ctaHeading: 'لديك سؤال لم تجد إجابته هنا؟',
@@ -569,77 +570,70 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
     contact: {
       eyebrow: 'تواصل معنا',
       title: 'أهلًا بك في مساقك. لنبدأ أول خطوة.',
-      lead: 'أرسل لنا اسمك ومرحلتك الدراسية والتخصص الذي تفكر فيه، ونبدأ معك من هناك بوضوح وهدوء.',
+      lead: 'تواصل معنا عبر واتساب أو البريد الإلكتروني، أو أرسل استفسارك من النموذج لنبدأ معك بوضوح وهدوء.',
       startInfoHeading: 'ماذا تشاركنا لتبدأ بسرعة؟',
       startInfoIntro: 'حتى نفهم وضعك ونقترح عليك الخطوة الأنسب، يكفي أن تكتب:',
       startInfoItems: [
-        'اسمك الكامل أو الاسم الأول.',
+        'اسمك ووسيلة التواصل الأنسب لك.',
         'مرحلتك الدراسية الحالية أو القادمة.',
-        'التخصص أو المجال الذي تفكر فيه (أو الخيارات التي تحتار بينها).',
+        'التخصص أو الخدمة التي تحتاج المساعدة فيها.',
       ],
       channelsHeading: 'قنوات التواصل الرسمية',
       whatsappLabel: 'واتساب',
       emailLabel: 'البريد الإلكتروني',
       phoneLabel: 'الهاتف',
-      socialsLabel: 'حسابات مساقك',
-      channelsPendingNote:
-        'يمكنك الآن ترتيب رسالتك الكاملة ونسخها مباشرة باستخدام أداة تجهيز الرسالة المقابلة. ستظهر روابط التواصل المباشرة عبر واتساب والبريد الإلكتروني هنا فور تفعيل القنوات الرسمية للمكتب.',
+      socialsLabel: 'تابع مساقك',
+      copyPhoneLabel: 'نسخ الرقم',
+      phoneCopiedLabel: 'تم النسخ',
       externalNotice:
-        'عند الضغط على زر واتساب أو البريد الإلكتروني، ستنتقل إلى التطبيق الخارجي لإرسال رسالتك مباشرة.',
-      formHeading: 'جهّز رسالة استفسارك',
+        'عند الضغط على رابط واتساب أو البريد الإلكتروني أو حسابات التواصل، ستنتقل إلى التطبيق أو المنصة الخارجية.',
+      formHeading: 'أرسل استفسارك',
       formIntro:
-        'تساعدك هذه الأداة على ترتيب رسالتك الأولى وفق البيانات الأساسية المطلوبة. لا تُحفظ بياناتك على هذا الموقع.',
+        'املأ البيانات التالية وسيتواصل معك فريق مساقك في أقرب وقت لمساعدتك في خطوتك القادمة.',
       fields: {
-        nameLabel: 'الاسم',
+        nameLabel: 'الاسم الكامل',
         namePlaceholder: 'مثال: أحمد علي',
-        levelLabel: 'المرحلة الدراسية',
-        levelPlaceholder: 'اختر المرحلة الدراسية',
-        levelOptions: [
-          'السنة التحضيرية / Foundation أو اللغة',
-          'البكالوريوس',
-          'الماجستير',
-          'الدكتوراه',
-          'طالب حالي في ماليزيا',
-          'غير متأكد بعد',
-        ],
-        majorLabel: 'التخصص الذي تفكر فيه',
-        majorPlaceholder: 'مثال: هندسة البرمجيات، أو محتار بين تخصصين',
-        serviceLabel: 'الخدمة التي تحتاجها',
+        emailLabel: 'البريد الإلكتروني',
+        emailPlaceholder: 'name@email.com',
+        phoneLabel: 'رقم الهاتف / واتساب',
+        phoneOptional: 'اختياري',
+        phonePlaceholder: '+60 11-5666 4012',
+        serviceLabel: 'الخدمة التي تهمك',
+        servicePlaceholder: 'اختر الخدمة المطلوبة',
         serviceOptions: [
           { value: 'consultancy', label: 'الاستشارات الطلابية (اختيار التخصص والجامعة)' },
           { value: 'admissions', label: 'القبول والتسجيل الجامعي' },
           { value: 'student-services', label: 'الخدمات الطلابية خلال الدراسة' },
           { value: 'general', label: 'سؤال عام' },
         ],
-        messageLabel: 'سؤالك أو تفاصيل إضافية (اختياري)',
-        messagePlaceholder: 'اكتب أي سؤال حول التخصص، أو المستندات، أو المعاملة التي تحتاج المساعدة فيها...',
+        messageLabel: 'رسالتك',
+        messagePlaceholder: 'اكتب مرحلتك الدراسية والتخصص الذي تفكر فيه أو أي سؤال حول الدراسة في ماليزيا...',
       },
       errors: {
-        nameRequired: 'يُرجى كتابة اسمك.',
-        levelRequired: 'يُرجى اختيار المرحلة الدراسية.',
-        majorRequired: 'يُرجى كتابة التخصص أو المجال الذي تفكر فيه.',
+        nameRequired: 'يُرجى كتابة اسمك الكامل.',
+        emailRequired: 'يُرجى إدخال بريدك الإلكتروني.',
+        emailInvalid: 'يُرجى إدخال بريد إلكتروني صحيح.',
+        serviceRequired: 'يُرجى اختيار الخدمة المطلوبة.',
+        messageRequired: 'يُرجى كتابة رسالتك أو استفسارك.',
       },
       actions: {
-        prepareMessage: 'جهّز نص الرسالة',
-        openWhatsApp: 'إرسال عبر واتساب',
+        submit: 'إرسال الاستفسار',
+        submitting: 'جاري الإرسال…',
+        openWhatsApp: 'تواصل عبر واتساب',
         openEmail: 'إرسال عبر البريد الإلكتروني',
-        copyMessage: 'نسخ نص الرسالة',
-        copied: 'تم نسخ الرسالة بنجاح',
       },
-      previewLabel: 'معاينة رسالتك الجاهزة',
-      privacyHint: 'بياناتك تُستخدم لخدمة طلبك فقط، ولا تُحفظ في هذا الموقع.',
+      status: {
+        successTitle: 'تم استلام رسالتك بنجاح',
+        successBody: 'شكرًا لتواصلك مع مساقك. سنراجع تفاصيل استفسارك ونعود إليك عبر البريد الإلكتروني أو رقمك المرفق.',
+        errorTitle: 'تعذّر إرسال النموذج حاليًا',
+        errorBody:
+          'لم يتم تأكيد استلام الرسالة عبر الموقع في الوقت الحالي. يمكنك مراسلتنا فورًا عبر واتساب أو البريد الإلكتروني الرسمي أدناه.',
+      },
+      orWhatsAppText: 'أو تفضّل الرد السريع؟',
+      privacyHint: 'بياناتك تُستخدم لخدمة طلبك والرد على استفسارك فقط.',
       privacyLinkLabel: 'اقرأ ملاحظة الخصوصية',
-      messageGreeting: 'أهلًا بك فريق مساقك، أرغب في الاستفسار عن رحلتي الدراسية في ماليزيا:',
-      messageLabels: {
-        name: 'الاسم',
-        level: 'المرحلة الدراسية',
-        major: 'التخصص المقترح',
-        service: 'الخدمة المطلوبة',
-        notes: 'ملاحظات إضافية',
-      },
       emailSubjectPrefix: 'استفسار طلابي — مساقك',
-      noBackendDisclosure:
-        'ملاحظة تقنية شفافة: يعمل هذا الموقع دون قاعدة بيانات أو خادم استقبال نماذج. تُجهَّز رسالتك داخل المتصفح فقط لتنسخها أو ترسلها بنفسك عبر واتساب أو تطبيق البريد الإلكتروني.',
+      formDisclosure: 'تُرسل بيانات النموذج بأمان عبر خدمة Netlify Forms ليتابع فريق مساقك طلبك فقط.',
     },
     privacy: {
       eyebrow: 'الخصوصية',
@@ -647,17 +641,17 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       lead: 'نحرص في مساقك على أن تعرف بوضوح ما يحدث لأي معلومة تدخلها عند استخدام هذا الموقع.',
       sections: [
         {
-          heading: 'لا يوجد تخزين للبيانات على هذا الموقع',
+          heading: 'نموذج التواصل',
           paragraphs: [
-            'موقع مساقك موقع تعريفي ثابت لا يعتمد على قاعدة بيانات ولا على حسابات مستخدمين ولا على نماذج ترسل بياناتك تلقائيًا إلى خادم خارجي.',
-            'المعلومات التي تكتبها في أداة تجهيز الرسالة تبقى داخل متصفحك فقط لتكوّن نصًا جاهزًا يمكنك نسخه أو فتحه بنفسك في تطبيق واتساب أو البريد الإلكتروني.',
+            'لا يضم هذا الموقع قاعدة بيانات خاصة أو حسابات مستخدمين. عند إرسال رسالة عبر نموذج «تواصل معنا»، تُعالَج البيانات عبر خدمة Netlify Forms عند تفعيلها على النطاق المنشور ليتمكن فريق مساقك من قراءة طلبك والرد عليك.',
+            'تُستخدم البيانات التي تدخلها (الاسم، البريد الإلكتروني، رقم الهاتف الاختياري، الخدمة المختارة، والرسالة) للرد على استفسارك الطلابي فقط.',
           ],
         },
         {
           heading: 'الخدمات الخارجية',
           paragraphs: [
-            'عند اختيارك فتح رابط واتساب أو البريد الإلكتروني أو أي حساب رسمي لمساقك على شبكات التواصل، فأنت تنتقل إلى تلك الخدمة الخارجية وتنطبق عليها سياسات الخصوصية الخاصة بها.',
-            'لا يضم هذا الموقع نصوص تتبّع إعلانية ولا يجمع بيانات شخصية دون علمك. وعند تواصلك المباشر مع فريق مساقك، تُستخدم بياناتك لخدمة طلبك فقط.',
+            'عند اختيارك فتح رابط واتساب أو البريد الإلكتروني أو أي حساب رسمي لمساقك على شبكات التواصل (فيسبوك، إنستغرام، تيك توك)، فأنت تنتقل إلى تلك الخدمة الخارجية وتنطبق عليها سياسات الخصوصية الخاصة بها.',
+            'لا يضم هذا الموقع نصوص تتبّع إعلانية أو ملفات تعريف ارتباط تسويقية.',
           ],
         },
         {
@@ -676,7 +670,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       connectHeading: 'تواصل معنا',
       privacyLink: 'الخصوصية',
       locationLabel: 'ماليزيا',
-      contactPendingShort: 'القنوات المباشرة تُضاف عند الإطلاق الرسمي',
+      contactPendingShort: '',
       copyright: 'مساقك للخدمات والاستشارات الطلابية.',
       backToTop: 'العودة إلى الأعلى',
     },
@@ -1010,7 +1004,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
         {
           question: 'How does the inquiry form on this website work?',
           answer:
-            'This website has no database and never submits your details silently to a server. The inquiry builder on the Contact page formats your message right in your browser so you can copy it or open it directly in WhatsApp or your email app.',
+            'You can message us directly on WhatsApp (+601156664012) or email (info@masaqak.com), or submit the Contact page form directly through Netlify Forms.',
         },
       ],
       ctaHeading: 'Have a question not listed here?',
@@ -1020,77 +1014,70 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
     contact: {
       eyebrow: 'Contact Us',
       title: 'Welcome to MASAQAK. Let’s take the first step.',
-      lead: 'Share your name, your study level, and the major you are considering — and we will start from there.',
+      lead: 'Reach us on WhatsApp or email, or send your inquiry through the form below and we will start from there.',
       startInfoHeading: 'What to share to get started',
       startInfoIntro: 'To understand your situation and suggest the right next step, simply share:',
       startInfoItems: [
-        'Your name.',
+        'Your name and best way to reach you.',
         'Your current or upcoming study level.',
-        'The major or field you are considering (or comparing).',
+        'The major or service you need help with.',
       ],
       channelsHeading: 'Official contact channels',
       whatsappLabel: 'WhatsApp',
       emailLabel: 'Email',
       phoneLabel: 'Phone',
-      socialsLabel: 'Official profiles',
-      channelsPendingNote:
-        'You can prepare and copy your complete inquiry message right now using the message builder alongside. Direct WhatsApp and email links will appear here once the office confirms its official channels.',
+      socialsLabel: 'Follow MASAQAK',
+      copyPhoneLabel: 'Copy number',
+      phoneCopiedLabel: 'Copied',
       externalNotice:
-        'Selecting WhatsApp or Email opens that external app directly so you stay in control of sending your message.',
-      formHeading: 'Prepare your inquiry message',
+        'Selecting WhatsApp, Email, or any social media link opens that external app or platform.',
+      formHeading: 'Send us your inquiry',
       formIntro:
-        'Use this helper to format your first inquiry using the exact details our team asks for. Nothing you type is stored on this site.',
+        'Fill in the details below and the MASAQAK team will get back to you to help with your next step.',
       fields: {
-        nameLabel: 'Your name',
+        nameLabel: 'Full name',
         namePlaceholder: 'e.g. Omar Hassan',
-        levelLabel: 'Study level',
-        levelPlaceholder: 'Select your study level',
-        levelOptions: [
-          'Foundation / Language pathway',
-          'Bachelor’s degree',
-          'Master’s degree',
-          'PhD / Doctorate',
-          'Current student in Malaysia',
-          'Not sure yet',
-        ],
-        majorLabel: 'Intended major or field',
-        majorPlaceholder: 'e.g. Software Engineering, or comparing two majors',
-        serviceLabel: 'How can we help?',
+        emailLabel: 'Email address',
+        emailPlaceholder: 'name@email.com',
+        phoneLabel: 'Phone / WhatsApp',
+        phoneOptional: 'optional',
+        phonePlaceholder: '+60 11-5666 4012',
+        serviceLabel: 'Service of interest',
+        servicePlaceholder: 'Select a service',
         serviceOptions: [
           { value: 'consultancy', label: 'Student Consulting (choosing a major & university)' },
           { value: 'admissions', label: 'Admission & Registration' },
           { value: 'student-services', label: 'Student Services (during studies)' },
           { value: 'general', label: 'General question' },
         ],
-        messageLabel: 'Your question or extra notes (optional)',
-        messagePlaceholder: 'Share anything helpful about your options, documents, or paperwork...',
+        messageLabel: 'Your message',
+        messagePlaceholder: 'Tell us your study level, intended major, or any question about studying in Malaysia...',
       },
       errors: {
-        nameRequired: 'Please enter your name.',
-        levelRequired: 'Please select your study level.',
-        majorRequired: 'Please enter the major or field you are considering.',
+        nameRequired: 'Please enter your full name.',
+        emailRequired: 'Please enter your email address.',
+        emailInvalid: 'Please enter a valid email address.',
+        serviceRequired: 'Please select a service.',
+        messageRequired: 'Please enter your message.',
       },
       actions: {
-        prepareMessage: 'Prepare inquiry message',
-        openWhatsApp: 'Send via WhatsApp',
+        submit: 'Send inquiry',
+        submitting: 'Sending…',
+        openWhatsApp: 'Chat on WhatsApp',
         openEmail: 'Send via Email',
-        copyMessage: 'Copy message',
-        copied: 'Message copied to clipboard',
       },
-      previewLabel: 'Your formatted message',
-      privacyHint: 'Your details are used only to respond to your inquiry and are never saved on this site.',
+      status: {
+        successTitle: 'Your message was received',
+        successBody: 'Thank you for contacting MASAQAK. We will review your inquiry and reply via email or phone.',
+        errorTitle: 'Could not submit right now',
+        errorBody:
+          'We could not confirm delivery through the website form right now. Please reach us directly via WhatsApp or email below.',
+      },
+      orWhatsAppText: 'Prefer a quick reply?',
+      privacyHint: 'Your details are used only to respond to your inquiry.',
       privacyLinkLabel: 'Read privacy notice',
-      messageGreeting: 'Hello MASAQAK team, I would like to ask about my study path in Malaysia:',
-      messageLabels: {
-        name: 'Name',
-        level: 'Study level',
-        major: 'Intended major',
-        service: 'Service',
-        notes: 'Notes',
-      },
       emailSubjectPrefix: 'Student Inquiry — MASAQAK',
-      noBackendDisclosure:
-        'Transparent note: this site uses no database or server-side form backend. Your message is assembled privately inside your browser so you can copy it or send it through WhatsApp or your email app.',
+      formDisclosure: 'Form submissions are handled securely through Netlify Forms solely so our team can respond to your inquiry.',
     },
     privacy: {
       eyebrow: 'Privacy',
@@ -1098,17 +1085,17 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       lead: 'We want you to know exactly what happens with any detail you enter on this website.',
       sections: [
         {
-          heading: 'No data is stored on this website',
+          heading: 'Contact form submissions',
           paragraphs: [
-            'This MASAQAK website is a static informational site with no database, no user accounts, and no backend form submission endpoint.',
-            'Anything you enter in the inquiry message builder stays inside your browser to format a message you can copy or open yourself in WhatsApp or your email application.',
+            'This website does not run a custom database or user account system. When you submit the contact form, your message is processed through Netlify Forms (once enabled on the deployed site) so the MASAQAK team can review and respond to your inquiry.',
+            'The details you provide (name, email, optional phone number, service of interest, and message) are used only to respond to your student inquiry.',
           ],
         },
         {
-          heading: 'External messaging services',
+          heading: 'External messaging & social platforms',
           paragraphs: [
-            'If you choose to open WhatsApp, your email app, or an official social profile, you leave this site and those external services apply their own privacy policies.',
-            'This website does not load advertising trackers or silently send personal details to third parties. When you contact MASAQAK directly, your details are used only to handle your inquiry.',
+            'If you choose to open WhatsApp, your email app, or MASAQAK’s official social profiles (Facebook, Instagram, TikTok), you leave this site and those external services apply their own privacy policies.',
+            'This website does not load advertising trackers or marketing cookies.',
           ],
         },
         {
@@ -1127,7 +1114,7 @@ export const CONTENT: Record<Lang, LocalizedContent> = {
       connectHeading: 'Connect',
       privacyLink: 'Privacy',
       locationLabel: 'Malaysia',
-      contactPendingShort: 'Direct channels added upon official launch',
+      contactPendingShort: '',
       copyright: 'MASAQAK Student Services & Consulting.',
       backToTop: 'Back to top',
     },

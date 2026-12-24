@@ -1,6 +1,6 @@
 ---
 import { CONTENT } from '../data/content';
-import { SITE_CONFIG, localizePath, type Lang } from '../data/site';
+import { SITE_CONFIG, buildMailtoUrl, localizePath, type Lang } from '../data/site';
 import Icon from './Icon.astro';
 
 interface Props {
@@ -8,17 +8,19 @@ interface Props {
   defaultService?: string;
 }
 
-const { lang, defaultService = 'consultancy' } = Astro.props;
+const { lang, defaultService = '' } = Astro.props;
 const c = CONTENT[lang].contact;
-const payload = {
-  whatsappNumber: SITE_CONFIG.hasWhatsApp ? SITE_CONFIG.whatsappNumber : '',
-  contactEmail: SITE_CONFIG.hasEmail ? SITE_CONFIG.contactEmail : '',
-  greeting: c.messageGreeting,
-  labels: c.messageLabels,
-  subjectPrefix: c.emailSubjectPrefix,
-  copiedText: c.actions.copied,
+const mailtoFallback = buildMailtoUrl(c.emailSubjectPrefix);
+
+const clientConfig = {
   errors: c.errors,
-  serviceLabels: Object.fromEntries(c.fields.serviceOptions.map((o) => [o.value, o.label])),
+  submitLabel: c.actions.submit,
+  submittingLabel: c.actions.submitting,
+  successTitle: c.status.successTitle,
+  successBody: c.status.successBody,
+  errorTitle: c.status.errorTitle,
+  errorBody: c.status.errorBody,
+  validServices: c.fields.serviceOptions.map((o) => o.value),
 };
 ---
 <div class="inquiry-panel">
@@ -26,11 +28,26 @@ const payload = {
   <p class="inquiry-intro">{c.formIntro}</p>
 
   <form
-    id="masaqak-inquiry-form"
+    id="masaqak-contact-form"
+    name="masaqak-contact"
+    method="POST"
+    action="/__forms.html"
+    data-netlify="true"
+    netlify-honeypot="bot-field"
     class="form-grid"
     novalidate
-    data-config={JSON.stringify(payload)}
+    data-config={JSON.stringify(clientConfig)}
   >
+    <input type="hidden" name="form-name" value="masaqak-contact" />
+    <input type="hidden" name="subject" value="New inquiry from MASAQAK website (%{formName})" />
+    <input type="hidden" name="language" value={lang} />
+    <p class="sr-only" aria-hidden="true">
+      <label>
+        Leave this field empty:
+        <input type="text" name="bot-field" tabindex="-1" autocomplete="off" />
+      </label>
+    </p>
+
     <div class="field">
       <label for="inq-name">
         {c.fields.nameLabel}
@@ -49,98 +66,134 @@ const payload = {
     </div>
 
     <div class="field">
-      <label for="inq-level">
-        {c.fields.levelLabel}
-        <span class="field-req" aria-hidden="true">*</span>
-      </label>
-      <select id="inq-level" name="level" required aria-describedby="err-level">
-        <option value="">{c.fields.levelPlaceholder}</option>
-        {c.fields.levelOptions.map((opt) => (
-          <option value={opt}>{opt}</option>
-        ))}
-      </select>
-      <span class="field-error" id="err-level" role="alert"></span>
-    </div>
-
-    <div class="field">
-      <label for="inq-major">
-        {c.fields.majorLabel}
+      <label for="inq-email">
+        {c.fields.emailLabel}
         <span class="field-req" aria-hidden="true">*</span>
       </label>
       <input
-        type="text"
-        id="inq-major"
-        name="major"
-        placeholder={c.fields.majorPlaceholder}
+        type="email"
+        id="inq-email"
+        name="email"
+        autocomplete="email"
+        dir="ltr"
+        placeholder={c.fields.emailPlaceholder}
         required
-        aria-describedby="err-major"
+        aria-describedby="err-email"
       />
-      <span class="field-error" id="err-major" role="alert"></span>
+      <span class="field-error" id="err-email" role="alert"></span>
     </div>
 
     <div class="field">
-      <label for="inq-service">{c.fields.serviceLabel}</label>
-      <select id="inq-service" name="service">
+      <label for="inq-phone">
+        {c.fields.phoneLabel}
+        <span class="field-optional">({c.fields.phoneOptional})</span>
+      </label>
+      <input
+        type="tel"
+        id="inq-phone"
+        name="phone"
+        autocomplete="tel"
+        dir="ltr"
+        placeholder={c.fields.phonePlaceholder}
+      />
+    </div>
+
+    <div class="field">
+      <label for="inq-service">
+        {c.fields.serviceLabel}
+        <span class="field-req" aria-hidden="true">*</span>
+      </label>
+      <select id="inq-service" name="service" required aria-describedby="err-service">
+        <option value="" selected={!defaultService}>{c.fields.servicePlaceholder}</option>
         {c.fields.serviceOptions.map((opt) => (
           <option value={opt.value} selected={opt.value === defaultService}>
             {opt.label}
           </option>
         ))}
       </select>
+      <span class="field-error" id="err-service" role="alert"></span>
     </div>
 
     <div class="field">
-      <label for="inq-notes">{c.fields.messageLabel}</label>
+      <label for="inq-message">
+        {c.fields.messageLabel}
+        <span class="field-req" aria-hidden="true">*</span>
+      </label>
       <textarea
-        id="inq-notes"
-        name="notes"
+        id="inq-message"
+        name="message"
         rows="4"
         placeholder={c.fields.messagePlaceholder}
+        required
+        aria-describedby="err-message"
       ></textarea>
+      <span class="field-error" id="err-message" role="alert"></span>
     </div>
 
     <div>
-      <button type="submit" class="btn btn-primary" style="width: 100%;">
-        <span>{c.actions.prepareMessage}</span>
+      <button type="submit" id="masaqak-submit-btn" class="btn btn-primary" style="width: 100%;">
+        <span id="masaqak-submit-label">{c.actions.submit}</span>
         <span class="directional-arrow"><Icon name="arrow-right" size={18} /></span>
       </button>
     </div>
   </form>
 
-  <div class="message-preview-box" id="inquiry-preview" hidden aria-live="polite">
-    <p class="message-preview-label">{c.previewLabel}</p>
-    <pre class="message-preview-text" id="inquiry-preview-text"></pre>
-
-    <div class="btn-group">
-      {SITE_CONFIG.hasWhatsApp && (
-        <a
-          id="inquiry-whatsapp-link"
-          class="btn btn-orange btn-sm"
-          href="#"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Icon name="message" size={18} />
-          <span>{c.actions.openWhatsApp}</span>
-        </a>
-      )}
-      {SITE_CONFIG.hasEmail && (
-        <a id="inquiry-email-link" class="btn btn-petrol btn-sm" href="#">
-          <Icon name="mail" size={18} />
-          <span>{c.actions.openEmail}</span>
-        </a>
-      )}
-      <button type="button" id="inquiry-copy-btn" class="btn btn-outline-dark btn-sm">
-        <Icon name="copy" size={18} />
-        <span>{c.actions.copyMessage}</span>
-      </button>
+  <div
+    class="form-status-banner form-status-banner--success"
+    id="contact-status-success"
+    role="status"
+    aria-live="polite"
+    hidden
+  >
+    <div class="form-status-head">
+      <Icon name="check" size={20} />
+      <strong>{c.status.successTitle}</strong>
     </div>
+    <p>{c.status.successBody}</p>
+  </div>
 
-    <p class="copy-status" id="inquiry-copy-status" role="status" aria-live="polite"></p>
+  <div
+    class="form-status-banner form-status-banner--error"
+    id="contact-status-error"
+    role="alert"
+    aria-live="assertive"
+    hidden
+  >
+    <strong>{c.status.errorTitle}</strong>
+    <p>{c.status.errorBody}</p>
+    <div class="btn-group" style="margin-top: 0.9rem;">
+      <a
+        class="btn btn-orange btn-sm"
+        href={SITE_CONFIG.whatsappUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="whatsapp" size={18} />
+        <span>{c.actions.openWhatsApp}</span>
+      </a>
+      <a class="btn btn-outline-dark btn-sm" href={mailtoFallback}>
+        <Icon name="mail" size={18} />
+        <span>{c.actions.openEmail}</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="form-alt-row">
+    <span>{c.orWhatsAppText}</span>
+    <a
+      href={SITE_CONFIG.whatsappUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="editorial-link"
+      style="display: inline-flex; align-items: center; gap: 0.4rem;"
+    >
+      <Icon name="whatsapp" size={16} />
+      <span>{c.actions.openWhatsApp}</span>
+    </a>
   </div>
 
   <p class="form-disclosure">
-    {c.noBackendDisclosure}{' '}
+    {c.formDisclosure}{' '}
     <a href={localizePath(lang, '/privacy/')} style="color: #C9470F; font-weight: 700;">
       {c.privacyLinkLabel}
     </a>
@@ -149,32 +202,30 @@ const payload = {
 
 <script is:inline>
   (() => {
-    const form = document.getElementById('masaqak-inquiry-form');
+    const form = document.getElementById('masaqak-contact-form');
     if (!form) return;
 
     const cfg = JSON.parse(form.getAttribute('data-config') || '{}');
     const nameInput = document.getElementById('inq-name');
-    const levelInput = document.getElementById('inq-level');
-    const majorInput = document.getElementById('inq-major');
+    const emailInput = document.getElementById('inq-email');
     const serviceInput = document.getElementById('inq-service');
-    const notesInput = document.getElementById('inq-notes');
+    const messageInput = document.getElementById('inq-message');
 
     const errName = document.getElementById('err-name');
-    const errLevel = document.getElementById('err-level');
-    const errMajor = document.getElementById('err-major');
+    const errEmail = document.getElementById('err-email');
+    const errService = document.getElementById('err-service');
+    const errMessage = document.getElementById('err-message');
 
-    const previewBox = document.getElementById('inquiry-preview');
-    const previewText = document.getElementById('inquiry-preview-text');
-    const whatsappLink = document.getElementById('inquiry-whatsapp-link');
-    const emailLink = document.getElementById('inquiry-email-link');
-    const copyBtn = document.getElementById('inquiry-copy-btn');
-    const copyStatus = document.getElementById('inquiry-copy-status');
+    const submitBtn = document.getElementById('masaqak-submit-btn');
+    const submitLabel = document.getElementById('masaqak-submit-label');
+    const successBanner = document.getElementById('contact-status-success');
+    const errorBanner = document.getElementById('contact-status-error');
 
     // Allow preselecting service via query param (?service=admissions)
     try {
       const params = new URLSearchParams(window.location.search);
       const svc = params.get('service');
-      if (svc && serviceInput && cfg.serviceLabels && cfg.serviceLabels[svc]) {
+      if (svc && serviceInput && Array.isArray(cfg.validServices) && cfg.validServices.includes(svc)) {
         serviceInput.value = svc;
       }
     } catch {}
@@ -185,34 +236,47 @@ const payload = {
       input.setAttribute('aria-invalid', message ? 'true' : 'false');
     }
 
-    let latestMessage = '';
+    function hideBanners() {
+      if (successBanner) successBanner.hidden = true;
+      if (errorBanner) errorBanner.hidden = true;
+    }
 
-    form.addEventListener('submit', (e) => {
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    }
+
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (copyStatus) copyStatus.textContent = '';
+      hideBanners();
 
       const name = (nameInput?.value || '').trim();
-      const level = (levelInput?.value || '').trim();
-      const major = (majorInput?.value || '').trim();
-      const serviceVal = serviceInput?.value || 'general';
-      const serviceLabel = (cfg.serviceLabels && cfg.serviceLabels[serviceVal]) || serviceVal;
-      const notes = (notesInput?.value || '').trim();
+      const email = (emailInput?.value || '').trim();
+      const service = (serviceInput?.value || '').trim();
+      const message = (messageInput?.value || '').trim();
 
       let valid = true;
       setError(nameInput, errName, '');
-      setError(levelInput, errLevel, '');
-      setError(majorInput, errMajor, '');
+      setError(emailInput, errEmail, '');
+      setError(serviceInput, errService, '');
+      setError(messageInput, errMessage, '');
 
       if (!name) {
         setError(nameInput, errName, cfg.errors.nameRequired);
         valid = false;
       }
-      if (!level) {
-        setError(levelInput, errLevel, cfg.errors.levelRequired);
+      if (!email) {
+        setError(emailInput, errEmail, cfg.errors.emailRequired);
+        valid = false;
+      } else if (!isValidEmail(email)) {
+        setError(emailInput, errEmail, cfg.errors.emailInvalid);
         valid = false;
       }
-      if (!major) {
-        setError(majorInput, errMajor, cfg.errors.majorRequired);
+      if (!service) {
+        setError(serviceInput, errService, cfg.errors.serviceRequired);
+        valid = false;
+      }
+      if (!message) {
+        setError(messageInput, errMessage, cfg.errors.messageRequired);
         valid = false;
       }
 
@@ -222,53 +286,46 @@ const payload = {
         return;
       }
 
-      const lines = [
-        cfg.greeting,
-        '',
-        `- ${cfg.labels.name}: ${name}`,
-        `- ${cfg.labels.level}: ${level}`,
-        `- ${cfg.labels.major}: ${major}`,
-        `- ${cfg.labels.service}: ${serviceLabel}`,
-      ];
-      if (notes) {
-        lines.push(`- ${cfg.labels.notes}: ${notes}`);
-      }
+      if (submitBtn) submitBtn.disabled = true;
+      if (submitLabel) submitLabel.textContent = cfg.submittingLabel;
 
-      latestMessage = lines.join('\n');
-      if (previewText) previewText.textContent = latestMessage;
+      try {
+        const formData = new FormData(form);
+        const body = new URLSearchParams();
+        for (const [key, value] of formData.entries()) {
+          body.append(key, String(value));
+        }
 
-      if (whatsappLink && cfg.whatsappNumber) {
-        whatsappLink.href = `https://wa.me/${cfg.whatsappNumber}?text=${encodeURIComponent(latestMessage)}`;
-      }
-      if (emailLink && cfg.contactEmail) {
-        const subject = `${cfg.subjectPrefix} (${name})`;
-        emailLink.href = `mailto:${cfg.contactEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(latestMessage)}`;
-      }
+        const target = form.getAttribute('action') || '/__forms.html';
+        const res = await fetch(target, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString(),
+        });
 
-      if (previewBox) {
-        previewBox.hidden = false;
-        previewBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-    });
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        if (!latestMessage) return;
-        try {
-          await navigator.clipboard.writeText(latestMessage);
-          if (copyStatus) copyStatus.textContent = cfg.copiedText;
-        } catch {
-          if (previewText) {
-            const range = document.createRange();
-            range.selectNodeContents(previewText);
-            const sel = window.getSelection();
-            if (sel) {
-              sel.removeAllRanges();
-              sel.addRange(range);
-            }
+        // Only report success when the host genuinely accepts the form submission (2xx response).
+        // On Netlify without form detection enabled (or non-Netlify static previews), POST returns 404/405.
+        if (res.ok) {
+          form.reset();
+          if (successBanner) {
+            successBanner.hidden = false;
+            successBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else {
+          if (errorBanner) {
+            errorBanner.hidden = false;
+            errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
         }
-      });
-    }
+      } catch {
+        if (errorBanner) {
+          errorBanner.hidden = false;
+          errorBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = cfg.submitLabel;
+      }
+    });
   })();
 </script>

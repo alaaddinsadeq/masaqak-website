@@ -3,6 +3,7 @@ import '@fontsource/el-messiri/700.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
 import { CONTENT } from '../data/content';
 import {
   SITE_CONFIG,
@@ -62,7 +63,7 @@ if (SITE_CONFIG.hasSiteUrl) {
     },
     ...(SITE_CONFIG.hasEmail ? { email: SITE_CONFIG.contactEmail } : {}),
     ...(SITE_CONFIG.hasPhone ? { telephone: SITE_CONFIG.phoneDisplay } : {}),
-    ...(SITE_CONFIG.socials.length > 0 ? { sameAs: SITE_CONFIG.socials.map((s) => s.url) } : {}),
+    ...(SITE_CONFIG.schemaSocials.length > 0 ? { sameAs: [...SITE_CONFIG.schemaSocials] } : {}),
   };
 
   structuredData.push(org);
@@ -180,5 +181,6 @@ if (SITE_CONFIG.hasSiteUrl) {
       <slot />
     </main>
     <Footer lang={lang} routePath={routePath} />
+    <FloatingWhatsApp lang={lang} />
   </body>
 </html>
